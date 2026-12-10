@@ -6,7 +6,16 @@ const childProcess = require('node:child_process');
 require('./helpers/vscode-stub').install();
 const {MobileCliServer} = require('../out/utils/MobileCliServer');
 
-function setup(t) {
+// 子プロセスが spawn されるまで待つ（起動前の走査で await が挟まるので
+// setImmediate 1 回では足りないことがある）。
+async function spawned(children) {
+  while (children.length === 0) await new Promise(setImmediate);
+  return children[0];
+}
+
+// startupTimeoutMs: 期限切れ自体を見るテスト以外は長めに取る。30ms だと遅い CI ランナーで
+// テストが error / close を発火する前に期限が来て、原因ではなく timeout が返る。
+function setup(t, {startupTimeoutMs = 30} = {}) {
   const children = [];
   mock.method(childProcess, 'spawn', (command, args) => {
     const proc = new EventEmitter();
@@ -24,7 +33,7 @@ function setup(t) {
   server.isPortAvailable = async () => true;
   const timeout = MobileCliServer.SERVER_STARTUP_TIMEOUT_MS;
   const interval = MobileCliServer.SERVER_HEALTH_CHECK_INTERVAL_MS;
-  MobileCliServer.SERVER_STARTUP_TIMEOUT_MS = 30;
+  MobileCliServer.SERVER_STARTUP_TIMEOUT_MS = startupTimeoutMs;
   MobileCliServer.SERVER_HEALTH_CHECK_INTERVAL_MS = 1;
   t.after(() => {
     server.stopServer();
@@ -51,18 +60,17 @@ test('startup timeout kills the child; Retry launches a fresh server', async (t)
 });
 
 test('spawn errors retain the actual cause instead of a generic timeout', async (t) => {
-  const {server, children} = setup(t);
+  const {server, children} = setup(t, {startupTimeoutMs: 10_000});
   const launch = server.launchServer();
-  await new Promise(setImmediate);
-  children[0].emit('error', new Error('spawn npx ENOENT'));
+  (await spawned(children)).emit('error', new Error('spawn npx ENOENT'));
   await assert.rejects(launch, /ENOENT/);
   assert.equal(server.isServerRunning(), false);
 });
 
 test('early exit reports stderr and exit code', async (t) => {
-  const {server, children} = setup(t);
+  const {server, children} = setup(t, {startupTimeoutMs: 10_000});
   const launch = server.launchServer();
-  await new Promise(setImmediate);
+  await spawned(children);
   children[0].stderr.write('listen: address already in use');
   children[0].exitCode = 1;
   children[0].emit('close', 1);
