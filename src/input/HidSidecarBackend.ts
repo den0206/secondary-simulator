@@ -22,6 +22,14 @@ export class HidSidecarBackend implements InputBackend {
   /** 見積りの下駄（ms）。ウォームアップと往復のぶん。 */
   static readonly TEXT_BASE_MS = 1_500;
 
+  /**
+   * 応答を待つタッチ（down/up）の上限（ms）。native の `sendToClient` は 1 回の注入で
+   * 完了通知を最大 2 秒待ち、up は「前に並んだ move・保留 move の flush・up 本体」の
+   * 3 回まで待ちうる（CI の legacy Indigo で 2053ms + 629ms を実測）。3 秒だと
+   * native が正常に待っている途中で reject するので、2 秒 × 3 に余裕を足す。
+   */
+  static readonly TOUCH_TIMEOUT_MS = 7_000;
+
   /** 文字数から応答待ちの上限を決める（純粋関数。テストはここを見る）。 */
   static textTimeoutMs(length: number): number {
     const chars = Number.isFinite(length) ? Math.max(0, length) : 0;
@@ -38,7 +46,7 @@ export class HidSidecarBackend implements InputBackend {
   }
 
   touchDown(x: number, y: number): Promise<void> {
-    return this.sidecar.send({cmd: 'touchDown', ...this.dev, x, y});
+    return this.sidecar.send({cmd: 'touchDown', ...this.dev, x, y}, HidSidecarBackend.TOUCH_TIMEOUT_MS);
   }
 
   touchMove(x: number, y: number): Promise<void> {
@@ -47,11 +55,11 @@ export class HidSidecarBackend implements InputBackend {
   }
 
   touchUp(x: number, y: number): Promise<void> {
-    return this.sidecar.send({cmd: 'touchUp', ...this.dev, x, y});
+    return this.sidecar.send({cmd: 'touchUp', ...this.dev, x, y}, HidSidecarBackend.TOUCH_TIMEOUT_MS);
   }
 
   touch2Down(x: number, y: number, x2: number, y2: number): Promise<void> {
-    return this.sidecar.send({cmd: 'touch2Down', ...this.dev, x, y, x2, y2});
+    return this.sidecar.send({cmd: 'touch2Down', ...this.dev, x, y, x2, y2}, HidSidecarBackend.TOUCH_TIMEOUT_MS);
   }
 
   touch2Move(x: number, y: number, x2: number, y2: number): Promise<void> {
@@ -60,7 +68,7 @@ export class HidSidecarBackend implements InputBackend {
   }
 
   touch2Up(x: number, y: number, x2: number, y2: number): Promise<void> {
-    return this.sidecar.send({cmd: 'touch2Up', ...this.dev, x, y, x2, y2});
+    return this.sidecar.send({cmd: 'touch2Up', ...this.dev, x, y, x2, y2}, HidSidecarBackend.TOUCH_TIMEOUT_MS);
   }
 
   button(name: 'home' | 'lock'): Promise<void> {

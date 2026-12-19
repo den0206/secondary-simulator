@@ -14,6 +14,10 @@ so **there is no need to move entries by hand**.
 
 - Update bundled mobilecli to 1.0.29.
 
+### Fixed
+
+- On Xcode 26 simulators under heavy load, releasing a touch no longer fails with a timeout while the input is still being delivered.
+
 ## [1.0.3] — 2026-12-10
 
 ### Changed
