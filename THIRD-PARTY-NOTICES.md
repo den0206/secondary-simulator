@@ -8,13 +8,13 @@ covered by its own license.
 
 ## mobilecli
 
-- **Version bundled**: 1.0.27
+- **Version bundled**: 1.0.29
 - **Copyright**: Copyright 2025-2026 Mobile Next HQ, Inc.
 - **License**: Functional Source License, Version 1.1, ALv2 Future License
   (FSL-1.1-ALv2), full text below
 - **Homepage**: https://github.com/mobile-next/mobilecli
-- **Corresponding Source**: https://github.com/mobile-next/mobilecli/tree/51b36e2597a08d388ea228d47e38dc272da8290d
-  (tag `1.0.27`, published 2026-12-10)
+- **Corresponding Source**: https://github.com/mobile-next/mobilecli/tree/45d4c5e9c8b40eeace676e95494f6f0a380bee81
+  (tag `1.0.29`, published 2026-12-17)
 
 ### What is bundled
 
