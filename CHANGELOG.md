@@ -10,6 +10,8 @@ so **there is no need to move entries by hand**.
 
 ## [Unreleased]
 
+## [1.0.4] — 2026-12-19
+
 ### Changed
 
 - Update bundled mobilecli to 1.0.29.
@@ -662,7 +664,8 @@ First release.
 - Removed the unused input API (`tap` / `swipe` / `gesture`, …) and the `ScreenInfo` type
 - Stopped emitting `.d.ts` files (they were being bundled into the VSIX)
 
-[Unreleased]: https://github.com/den0206/secondary-simulator/compare/Ver_1.0.3...HEAD
+[Unreleased]: https://github.com/den0206/secondary-simulator/compare/Ver_1.0.4...HEAD
+[1.0.4]: https://github.com/den0206/secondary-simulator/compare/Ver_1.0.3...Ver_1.0.4
 [1.0.3]: https://github.com/den0206/secondary-simulator/compare/Ver_1.0.2...Ver_1.0.3
 [1.0.2]: https://github.com/den0206/secondary-simulator/compare/Ver_1.0.1...Ver_1.0.2
 [1.0.1]: https://github.com/den0206/secondary-simulator/compare/Ver_1.0.0...Ver_1.0.1
