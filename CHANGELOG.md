@@ -12,7 +12,7 @@ so **there is no need to move entries by hand**.
 
 ### Changed
 
-- Update bundled mobilecli to 1.0.27.
+- Update bundled mobilecli to 1.0.29.
 
 ## [1.0.3] — 2026-12-10
 
