@@ -788,7 +788,13 @@ static BOOL sendToClient(DeviceState *st, void *msg) {
         st.hidClient, gSendSel, msg, NO,
         dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0),
         ^(NSError *e) { err = e; dispatch_semaphore_signal(sem); });
-    dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC));
+    uint64_t sendT0 = nowNs();
+    long timedOut = dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC));
+    // 完了通知が遅い・来ないのは無音だと CI の touchUp timeout と見分けが付かないので出す。
+    // 待ちは 1 回最大 2 秒なので、出ても 0.5Hz 程度で高頻度パスにはならない
+    double sendMs = (double)(nowNs() - sendT0) / 1e6;
+    if (timedOut) fprintf(stderr, "[simhid] 送信の完了通知が %.0fms 来ない（成功扱いで続行）\n", sendMs);
+    else if (sendMs >= 500) fprintf(stderr, "[simhid] 送信の完了通知まで %.0fms\n", sendMs);
     if (!err) { ok = YES; break; }
     if (attempt == 0) {
       // ポート断とみなしてクライアント再生成（唯一の有効な復帰手段）
