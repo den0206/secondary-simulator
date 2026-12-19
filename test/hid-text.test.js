@@ -137,6 +137,19 @@ async function main() {
   await backend.text('');
   check('送らない', sidecar.nextId === beforeEmpty);
 
+  // 応答を待つタッチは native の待ち（1 注入 2 秒 × up までの 3 回）より長く待つ。
+  // 3 秒だと CI の legacy Indigo で native が正常に待っている途中に reject していた
+  console.log('\nタッチの応答待ち');
+  const waits = {};
+  const spy = new HidSidecarBackend({send: async (c, t) => { waits[c.cmd] = t; }}, 'dev');
+  await spy.touchDown(0, 0);
+  await spy.touchUp(0, 0);
+  await spy.touch2Down(0, 0, 1, 1);
+  await spy.touch2Up(0, 0, 1, 1);
+  for (const cmd of ['touchDown', 'touchUp', 'touch2Down', 'touch2Up']) {
+    check(`${cmd} は 6 秒を超えて待つ`, waits[cmd] > 6000, `timeout=${waits[cmd]}`);
+  }
+
   sidecar.dispose();
   fs.unlinkSync(binary);
 }
